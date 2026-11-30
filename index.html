@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prividium Go-Live Story</title>
+<meta name="description" content="A positioning concept: take a digital asset pilot live on your existing setup with Prividium Commander. Unofficial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a briefing a bank's head of digital assets can forward to risk, written for the people who sign off
+   IDEA the bank's go-live file is the main character: it stays on screen and each chapter answers one of its 3 questions
+   PICTURE isometric scenes with one hero object each (the sealed proof, the bank's own chain) plus real product records
+   COLOUR white ground, navy ink, indigo for actions and structure, green only for answered and approved, amber only for open
+   TYPE Inter for everything, JetBrains Mono for records
+   LAYOUT laptop: story column left, go-live file pinned right; phone: story stacked, file in the hero then as a floating pill */
+:root{color-scheme:light;--bg:#fff;--ink:#0f1a2b;--soft:#475467;--dim:#667085;--line:#e4e8ee;--wash:#f5f7fa;--acc:#1b2aa8;--accw:#eceffe;--ok:#0d7a4e;--okw:#e5f5ed;--warn:#a65c00;--warnw:#fdf4e6;--sky1:#d4edfc;--sky2:#b7caf2;--cream:#fff6e6;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:650;letter-spacing:-.025em;line-height:1.12;margin:0}
+h1{font-size:clamp(36px,4.6vw,56px);letter-spacing:-.035em;line-height:1.04}
+h2{font-size:clamp(27px,3vw,38px)}
+h3{font-size:20px}
+p{margin:0}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(5vw,16px)}
+.notice{background:var(--wash);border-bottom:1px solid var(--line);font-size:13px;color:var(--dim);text-align:center;padding:7px 16px}
+.chk{display:inline-block;width:10px;height:6px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg) translateY(-2px);flex:none}
+
+/* page frame: story column plus the pinned go-live file */
+.top{background:linear-gradient(165deg,#e3efff 0%,#f3f8ff 40%,#fff 75%)}
+.page{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(32px,5vw,72px);align-items:start}
+.rail{position:sticky;top:24px;padding-top:clamp(40px,6vw,88px)}
+main>section{padding-block:clamp(48px,6vw,88px);border-top:1px solid var(--line)}
+main>section.hero{border-top:0;padding-top:clamp(40px,6vw,88px)}
+.k{font-size:14px;color:var(--acc);font-weight:600;margin-bottom:12px}
+.lede{font-size:clamp(18px,1.6vw,20px);color:var(--soft);margin-top:18px;max-width:40ch}
+.body p{color:var(--soft);margin-top:14px;max-width:60ch}
+.body p b{color:var(--ink);font-weight:600}
+
+/* the go-live file */
+.gfile{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 44px rgba(15,26,43,.12),0 2px 6px rgba(15,26,43,.05)}
+.gf-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gf-h b{font-size:15px;font-weight:650}
+.gf-h small{display:block;font-size:12.5px;color:var(--dim);font-weight:400;margin-top:1px}
+.gf-ic{width:36px;height:36px;border-radius:10px;background:linear-gradient(180deg,var(--sky1),var(--sky2));display:grid;place-items:center;flex:none}
+.gf-ic svg{width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.gf-st{display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--warnw);color:var(--warn);transition:background .5s,color .5s}
+.gf-st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.gfile[data-n="1"] .gf-st,.gfile[data-n="2"] .gf-st{background:var(--accw);color:var(--acc)}
+.gfile[data-n="3"] .gf-st{background:var(--okw);color:var(--ok)}
+.gf-bar{display:flex;gap:4px;margin-top:14px}
+.gf-bar i{flex:1;height:5px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.gf-bar i::after{content:"";position:absolute;inset:0;background:var(--ok);transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.gf-bar i.on::after{transform:scaleX(1)}
+.gf-q{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.gf-q a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.35;transition:background .3s}
+.gf-q a:hover{background:var(--wash)}
+.gf-q em{font-style:normal;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--warnw);color:var(--warn);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.gf-q li.on em{background:var(--okw);color:var(--ok)}
+.gf-q li.flash a{animation:flash 1.4s ease}
+.gf-q li.flash em{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes flash{0%{background:transparent}20%{background:#d4f0e1}100%{background:transparent}}
+@keyframes pop{0%{transform:scale(.7)}100%{transform:scale(1)}}
+.gf-note{font-size:12.5px;color:var(--dim);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.hfile{display:none;margin-top:28px}
+
+/* hero */
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:26px}
+.act small{font-size:14px;color:var(--dim);max-width:26ch;line-height:1.4}
+.cta{display:inline-flex;align-items:center;gap:10px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;padding:14px 22px;border-radius:12px;min-height:48px;box-shadow:0 8px 20px rgba(27,42,168,.24)}
+.cta::after{content:"";width:7px;height:7px;border-right:2px solid #fff;border-top:2px solid #fff;transform:rotate(45deg)}
+details.what{margin-top:16px;font-size:15px;color:var(--soft);max-width:52ch}
+details.what summary{cursor:pointer;color:var(--acc);font-weight:500;list-style:none;display:inline-flex;align-items:center;gap:6px}
+details.what summary::-webkit-details-marker{display:none}
+details.what summary::before{content:"+";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--acc);font-size:13px;line-height:1}
+details.what[open] summary::before{content:"\2212"}
+details.what p{margin-top:8px;padding-left:12px;border-left:2px solid var(--line)}
+.trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:34px;padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--soft)}
+.trust span{position:relative;padding-left:14px}
+.trust span::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.trust b{color:var(--ink);font-weight:600}
+
+/* why pilots stall */
+.panel{background:var(--wash);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2vw,22px);margin-top:28px}
+.scatter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.src{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 2px 6px rgba(15,26,43,.04)}
+.src b{display:block;font-size:13.5px;font-weight:600;margin-bottom:8px}
+.src code{display:block;font:12.5px/1.65 var(--mono);color:var(--soft);overflow-wrap:anywhere}
+.src mark{background:var(--warnw);color:var(--warn);border-radius:3px;padding:0 3px}
+.lines{height:36px}
+.lines svg{width:100%;height:100%}
+.ask{border:1.5px dashed var(--warn);border-radius:12px;padding:12px 14px;font-size:15px;color:var(--warn);text-align:center;background:var(--warnw);font-weight:500}
+.ask small{display:block;color:var(--soft);font-size:13.5px;margin-top:3px;font-weight:400}
+.three{margin-top:40px}
+blockquote{margin:14px 0 0;padding-left:16px;border-left:3px solid var(--acc);font-size:clamp(16px,1.4vw,18px);line-height:1.45;color:var(--ink);max-width:56ch}
+blockquote cite{display:block;font-size:13.5px;color:var(--dim);font-style:normal;margin-top:6px}
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.q{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start;text-decoration:none;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.q:hover{border-color:#c9d2ef;box-shadow:0 6px 16px rgba(27,42,168,.08)}
+.q div span{display:block;font-size:12.5px;color:var(--dim)}
+.q b{display:block;font-size:15px;font-weight:600;line-height:1.35}
+.qi{width:40px;height:40px;border-radius:11px;background:linear-gradient(180deg,var(--sky1),var(--sky2));display:grid;place-items:center}
+.qi svg{width:26px;height:26px;fill:none;stroke:var(--acc);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.qi svg .f{fill:var(--cream)}
+
+/* chapters */
+.def{font-size:15px;background:var(--wash);border-radius:12px;padding:14px 16px;color:var(--soft);margin-top:16px;max-width:60ch}
+.def b{color:var(--ink);font-weight:600}
+.stamp{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-size:14px;font-weight:600;color:var(--dim);background:var(--wash);padding:7px 13px;border-radius:999px;border:1px dashed #cdd3dc;transition:all .5s}
+.stamp::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.stamp.on{color:var(--ok);background:var(--okw);border:1px solid transparent;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+
+/* isometric scenes */
+.scene{position:relative;margin-top:28px;border-radius:20px;background:radial-gradient(120% 80% at 50% 0%,#e3f3fe 0%,var(--sky1) 40%,var(--sky2) 100%);overflow:hidden}
+.scene svg{display:block;width:100%;max-width:560px;max-height:76vh;margin:0 auto}
+.co{position:absolute;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.3;color:#18225e;font-weight:500;box-shadow:0 6px 16px rgba(27,42,168,.14);max-width:46%}
+.co i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--acc)}
+.co.g i{background:#1f9d68}
+.co.r{right:12px}
+.co.l{left:12px}
+.cap{font-size:13.5px;color:var(--dim);margin-top:10px}
+.sd{stroke:var(--acc);stroke-width:1.5;stroke-linejoin:round}
+.sd.a{fill:#c3d0f5}.sd.b{fill:#97abe8}
+.tp{stroke:var(--acc);stroke-width:1.5;stroke-linejoin:round}
+.ln{stroke:var(--acc);stroke-width:1.4;stroke-linecap:round;fill:none;opacity:.5}
+.badge,.rise,.ring,.newb,.drop2{transform-box:fill-box;transform-origin:center}
+.badge{opacity:0}
+.badge circle{fill:#1f9d68}
+.badge path{stroke:#fff;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ring{fill:none;stroke:#2fb87c;stroke-width:2.4;opacity:0}
+.rise{opacity:0}
+.drop2{opacity:0}
+#vault.inview .badge{animation:badge 8s cubic-bezier(.3,1.5,.5,1) infinite;animation-delay:calc(var(--i) * .3s)}
+#vault.inview .rise{animation:rise 8s cubic-bezier(.55,0,.25,1) infinite}
+#vault.inview .ring{animation:ring 8s ease-out infinite}
+@keyframes badge{0%,3%{opacity:0;transform:scale(.4)}9%,62%{opacity:1;transform:scale(1)}70%,100%{opacity:0;transform:scale(.4)}}
+@keyframes rise{0%,25%{opacity:0;transform:translate(0,10px) scale(.85)}31%{opacity:1;transform:translate(0,0) scale(1)}60%{opacity:1;transform:translate(0,-214px) scale(.62)}86%{opacity:1;transform:translate(0,-214px) scale(.62)}94%,100%{opacity:0;transform:translate(0,-214px) scale(.62)}}
+@keyframes ring{0%,59%{opacity:0;transform:scale(.6)}62%{opacity:1;transform:scale(1)}82%{opacity:0;transform:scale(1.6)}100%{opacity:0}}
+.flowl{stroke:var(--acc);stroke-width:1.6;stroke-dasharray:2 7;stroke-linecap:round;fill:none;opacity:.55}
+.inview .flowl{animation:dash 1.1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+#chain.inview .drop2{animation:drop2 3.4s cubic-bezier(.5,0,.25,1) infinite}
+@keyframes drop2{0%{opacity:0;transform:translateY(0)}12%{opacity:1}78%{opacity:1;transform:translateY(var(--d))}90%,100%{opacity:0;transform:translateY(var(--d))}}
+#chain.inview .newb{animation:newb 3.4s cubic-bezier(.3,1.4,.5,1) infinite}
+@keyframes newb{0%,8%{opacity:0;transform:translateY(-16px)}26%,100%{opacity:1;transform:none}}
+
+/* who sees what */
+.viewers{display:flex;gap:8px;margin-top:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+.viewers::-webkit-scrollbar{display:none}
+.viewers button{flex:none;scroll-snap-align:start;font:500 14.5px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:10px 15px;min-height:44px;cursor:pointer;white-space:nowrap}
+.viewers button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.rec{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px;box-shadow:0 6px 18px rgba(15,26,43,.05)}
+.rec .top2{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;flex-wrap:wrap}
+.rec .top2 span{color:var(--dim);font-weight:500}
+.row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14.5px;align-items:center}
+.row:last-child{border-bottom:0}
+.row dt{color:var(--dim)}
+.row dd{margin:0;position:relative;min-height:1.6em}
+.row .v{transition:opacity .35s}
+.row .m{position:absolute;inset:1px 0;border-radius:7px;background:linear-gradient(90deg,#e6ebf3,#eef2f8 40%,#e6ebf3);opacity:0;transition:opacity .35s;display:flex;align-items:center;justify-content:flex-end;padding-right:8px}
+.row .m svg{width:13px;height:13px;fill:none;stroke:#8a96aa;stroke-width:1.7}
+.row.off .v{opacity:0}
+.row.off .m{opacity:1}
+.row.hi{background:var(--accw)}
+.say{font-size:15px;color:var(--soft);min-height:2.4em;margin-top:10px}
+.say b{color:var(--ink);font-weight:600}
+
+/* decision log */
+.log{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px;margin-top:28px;box-shadow:0 6px 18px rgba(15,26,43,.05)}
+.log .lh{display:flex;justify-content:space-between;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);font-weight:600;flex-wrap:wrap}
+.log .lh span{font-weight:500;color:var(--dim)}
+.ent{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);align-items:start}
+.ent:last-child{border-bottom:0}
+.ent time{color:var(--dim);font:13px/1.6 var(--mono)}
+.ent small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.tag{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--okw);color:var(--ok)}
+.tag.no{background:var(--warnw);color:var(--warn)}
+.tag.wait{background:var(--wash);color:var(--soft);border:1px solid var(--line)}
+.ent.no{background:#fffaf2}
+
+/* track record */
+.proofs{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.proofs li{border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14.5px;color:var(--soft);line-height:1.5}
+.proofs time{display:block;font-size:12.5px;color:var(--acc);font-weight:600;margin-bottom:4px}
+.proofs b{color:var(--ink);font-weight:600}
+
+/* close */
+.close{border-top:1px solid var(--line)}
+.close .lede{max-width:44ch}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:22px;max-width:440px}
+.week span{text-align:center;font-size:13px;padding:8px 0;border-radius:8px;background:var(--okw);color:var(--ok);font-weight:600}
+.byline{font-size:13.5px;color:var(--dim);margin-top:22px;max-width:56ch}
+.cfile{display:none;margin-top:28px}
+footer{padding-block:40px 96px;border-top:1px solid var(--line);font-size:13.5px;color:var(--soft);margin-top:clamp(48px,6vw,88px)}
+footer summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:15px;margin-bottom:10px}
+footer h3{font-size:15px;margin:0 0 10px;color:var(--ink)}
+footer ol{margin:0;padding-left:20px;display:grid;gap:6px;overflow-wrap:anywhere;columns:2;column-gap:40px;display:block}
+footer li{margin-bottom:6px;break-inside:avoid}
+footer p{margin-top:14px}
+
+/* phone: floating pill that opens the file */
+.pill{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));z-index:30;transform:translate(-50%,140%);display:none;align-items:center;gap:10px;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:11px 16px 11px 14px;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 12px 30px rgba(15,26,43,.35);cursor:pointer;white-space:nowrap;transition:transform .45s cubic-bezier(.3,.8,.2,1)}
+.pill.show{transform:translate(-50%,0)}
+.pill .pb{display:flex;gap:3px}
+.pill .pb i{width:18px;height:5px;border-radius:3px;background:rgba(255,255,255,.25)}
+.pill .pb i.on{background:#3fd18f}
+.pill.pulse{animation:pulse .9s ease}
+@keyframes pulse{0%{box-shadow:0 12px 30px rgba(15,26,43,.35),0 0 0 0 rgba(63,209,143,.6)}100%{box-shadow:0 12px 30px rgba(15,26,43,.35),0 0 0 16px rgba(63,209,143,0)}}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(15,26,43,.35);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet.open{opacity:1;pointer-events:auto}
+.sheet .in{width:100%;padding:12px 12px max(12px,env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .35s cubic-bezier(.3,.8,.2,1)}
+.sheet.open .in{transform:none}
+.sheet .x{display:block;margin:10px auto 0;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font:600 14px Inter,system-ui,sans-serif;color:var(--ink);min-height:44px}
+
+/* path */
+.steps{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;counter-reset:s}
+.steps li{position:relative;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg)}
+.steps li.now{border-color:#c3ccf3;background:linear-gradient(180deg,#f3f5ff,#fff);box-shadow:0 8px 22px rgba(27,42,168,.1)}
+.steps .sn{display:inline-block;font-size:12.5px;font-weight:600;color:var(--dim);background:var(--wash);border-radius:999px;padding:2px 10px}
+.steps li.now .sn{background:var(--acc);color:#fff}
+.steps b{display:block;margin-top:10px;font-size:16px;font-weight:650}
+.steps p{margin-top:6px;font-size:14.5px;color:var(--soft);line-height:1.5}
+.steps small{display:block;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:13px;color:var(--acc);font-weight:500}
+#path blockquote{margin-top:28px}
+.steps li:not(:last-child)::after{content:"";position:absolute;right:-9px;top:26px;width:8px;height:8px;border-right:2px solid #b8c1e6;border-top:2px solid #b8c1e6;transform:rotate(45deg);z-index:1;background:var(--bg)}
+/* teams */
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.teams div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.teams b{display:block;font-weight:650}
+.teams span{display:block;font-size:14.5px;color:var(--soft);margin-top:4px;line-height:1.5}
+/* illustration with animated overlays */
+.art{position:relative;margin-top:28px;border-radius:20px;overflow:hidden;background:#b9c9f6;max-width:640px}
+.art>img{display:block;width:100%;height:auto}
+.ov{position:absolute;pointer-events:none}
+.ck{width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#1f9d68;box-shadow:0 4px 10px rgba(13,122,78,.35);opacity:0;transform:scale(.4)}
+.ck::after{content:"";position:absolute;left:8px;top:7px;width:10px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg)}
+.beam{width:6px;margin-left:-3px;border-radius:3px;background:linear-gradient(to top,rgba(120,150,255,0),rgba(140,170,255,.95) 40%,rgba(255,255,255,.95));box-shadow:0 0 18px 6px rgba(120,150,255,.45);opacity:0;transform-origin:bottom}
+.pf{width:13%;margin-left:-6.5%;margin-top:-4.5%;opacity:0;filter:drop-shadow(0 6px 14px rgba(27,42,168,.45))}
+.pf svg,.nb svg{display:block;width:100%;height:auto}
+.rg{width:15%;aspect-ratio:2/1;margin-left:-7.5%;margin-top:-3.75%;border-radius:50%;border:3px solid #2fb87c;opacity:0}
+.rg.sm{width:9%;margin-left:-4.5%;margin-top:-2.25%}
+.nb{opacity:0}
+.dp{width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#3a55f0;box-shadow:0 0 0 5px rgba(58,85,240,.22),0 0 16px 4px rgba(120,150,255,.7);opacity:0}
+#vault.inview .ck{animation:ck 8s cubic-bezier(.3,1.5,.5,1) infinite;animation-delay:calc(var(--i) * .32s)}
+#vault.inview .beam{animation:beam 8s ease infinite}
+#vault.inview .pf{animation:pf 8s cubic-bezier(.55,0,.25,1) infinite}
+#vault.inview .rg{animation:rg 8s ease-out infinite}
+@keyframes ck{0%,3%{opacity:0;transform:scale(.4)}9%,62%{opacity:1;transform:scale(1)}70%,100%{opacity:0;transform:scale(.4)}}
+@keyframes beam{0%,27%{opacity:0;transform:scaleY(.2)}33%{opacity:.9;transform:scaleY(1)}60%{opacity:.9}70%,100%{opacity:0}}
+@keyframes pf{0%,25%{opacity:0;transform:translateY(12px) scale(.8)}31%{opacity:1;transform:none}60%{opacity:1;transform:translateY(calc(var(--h,1) * -1px)) scale(.7)}86%{opacity:1;transform:translateY(calc(var(--h,1) * -1px)) scale(.7)}94%,100%{opacity:0;transform:translateY(calc(var(--h,1) * -1px)) scale(.7)}}
+@keyframes rg{0%,59%{opacity:0;transform:scale(.6)}62%{opacity:1;transform:scale(1)}82%{opacity:0;transform:scale(1.6)}100%{opacity:0}}
+#chain.inview .nb{animation:nb 4s cubic-bezier(.3,1.3,.5,1) infinite}
+#chain.inview .dp{animation:dp 4s cubic-bezier(.5,0,.25,1) infinite}
+#chain.inview .rg{animation:rg2 4s ease-out infinite}
+@keyframes nb{0%,6%{opacity:0;transform:translateY(-30%)}22%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes dp{0%,26%{opacity:0;transform:translateY(0)}32%{opacity:1}70%{opacity:1;transform:translateY(calc(var(--hh,1) * 1px))}78%,100%{opacity:0;transform:translateY(calc(var(--hh,1) * 1px))}}
+@keyframes rg2{0%,68%{opacity:0;transform:scale(.6)}72%{opacity:1;transform:scale(1)}90%,100%{opacity:0;transform:scale(1.8)}}
+@media(max-width:640px){.steps{grid-template-columns:minmax(0,1fr)}.teams div{padding:12px}.teams span{font-size:13.5px}.steps li:not(:last-child)::after{right:auto;left:26px;top:auto;bottom:-9px;transform:rotate(135deg)}.ck{width:20px;height:20px;margin:-10px 0 0 -10px}.ck::after{left:5.5px;top:5px;width:8px;height:5px;border-width:2px}}
+@media(prefers-reduced-motion:reduce){.ck,.nb{opacity:1;transform:none}.pf{opacity:1}}
+
+@media(max-width:1000px){.page{grid-template-columns:minmax(0,1fr)}.rail{display:none}.hfile,.cfile{display:block}.pill{display:inline-flex}}
+@media(max-width:640px){body{font-size:16px}.scatter,.qs,.proofs{grid-template-columns:minmax(0,1fr)}.lines{display:none}.ask{margin-top:10px}.q{grid-template-columns:auto minmax(0,1fr);align-items:center}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr);padding:9px 12px;font-size:14px}.ent{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px}.ent time{grid-column:1/-1}.co{font-size:12px;padding:5px 8px}footer ol{columns:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.badge{opacity:1}.rise{opacity:1;transform:translate(0,-214px) scale(.62)}.drop2{opacity:0}}
+</style>
+</head>
+<body>
+<div class="notice">A positioning concept by Albert Liu, built from public sources. Unofficial. Not affiliated with or endorsed by Matter Labs.</div>
+
+<div class="top">
+<div class="wrap page">
+<main>
+
+<section class="hero">
+  <div class="k">Prividium Commander, for banks and market infrastructure</div>
+  <h1>Go live on the setup you already have.</h1>
+  <p class="lede">Prividium Commander adds the approvals and audit trail production needs. It runs on the chain and custody you already use.</p>
+  <div class="act">
+    <a class="cta" href="https://prividium.com/products/commander" target="_blank" rel="noopener">Start with Commander</a>
+    <small>No-fee evaluation license for internal testing</small>
+  </div>
+  <div class="hfile" id="hfile"></div>
+  <div class="trust" aria-label="Track record">
+    <span><b>Deutsche Bundesbank</b> ran its euro leg with MAS on Prividium</span>
+    <span><b>DTCC</b> uses Commander on its ledger</span>
+    <span><b>SOC 2 Type 2</b> examined</span>
+  </div>
+</section>
+
+<section id="stall">
+  <div class="k">Why pilots stall</div>
+  <h2>Going live can mean building a second system.</h2>
+  <div class="body"><p>A pilot runs on a small team. Production needs identity, permissions, monitoring and audit across the whole bank.</p></div>
+  <div class="panel">
+    <div class="scatter">
+      <div class="src"><b>Payments system</b><code>Ticket 4471<br>Transfer to corporate client<br>Approved: <mark>see email</mark></code></div>
+      <div class="src"><b>Transaction log</b><code>09:21:07 transfer<br>1,400,000<br>Signed by: <mark>key 3</mark></code></div>
+      <div class="src"><b>Blockchain explorer</b><code>0x9f2c...41c1<br>0x41a8... to 0x8bd2...<br>Reason: <mark>none</mark></code></div>
+    </div>
+    <div class="lines" aria-hidden="true"><svg viewBox="0 0 300 36" preserveAspectRatio="none"><path d="M50 0 C50 24 150 14 150 36 M150 0 L150 36 M250 0 C250 24 150 14 150 36" fill="none" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg></div>
+    <div class="ask">Risk committee: "Who approved this transfer, and why?"<small>None of these records answers it.</small></div>
+  </div>
+  <div class="three">
+    <h3>Risk asks 3 questions first.</h3>
+    <blockquote>"The first set of questions is always the same: privacy, compliance, and sovereignty over the infrastructure."<cite>Vassilis Tziokas, Vice President of Ecosystem Growth, Matter Labs</cite></blockquote>
+    <div class="qs">
+      <a class="q" href="#q1"><span class="qi"><svg viewBox="0 0 28 28"><rect class="f" x="5" y="3.5" width="18" height="21" rx="2.5"/><path d="M9 9h10M9 13h7"/><circle cx="18.5" cy="19" r="3.5" class="f"/><path d="m17 19 1.1 1.1 2.1-2.2"/><path d="M9 19.5c1-1.5 2-1.5 2.5 0s1.5 1.5 2.5 0"/></svg></span><div><span>Compliance</span><b>Can we prove who approved each one?</b></div></a>
+      <a class="q" href="#q2"><span class="qi"><svg viewBox="0 0 28 28"><path class="f" d="M14 4 25 9.5 14 15 3 9.5z"/><path d="M3 9.5v8L14 23l11-5.5v-8"/><path d="M14 15v8"/><rect class="f" x="10.5" y="6.5" width="7" height="5.5" rx="1"/><path d="M12 6.5V5a2 2 0 0 1 4 0v1.5"/></svg></span><div><span>Privacy</span><b>Can outsiders see client transfers?</b></div></a>
+      <a class="q" href="#q3"><span class="qi"><svg viewBox="0 0 28 28"><path class="f" d="M14 3 24 8 14 13 4 8z"/><path d="M4 8v4l10 5 10-5V8"/><path d="M4 14v4l10 5 10-5v-4"/><circle cx="20" cy="20.5" r="2.6" class="f"/><path d="M18 22.5 15.5 25"/></svg></span><div><span>Sovereignty</span><b>Do we control the system?</b></div></a>
+    </div>
+  </div>
+</section>
+
+<section id="path">
+  <div class="k">Crawl, walk, run</div>
+  <h2>Each step keeps what you built.</h2>
+  <ol class="steps">
+    <li class="now"><span class="sn">Now</span><b>Prividium Commander</b><p>Approvals and audit on your existing chain, private like Hyperledger Besu or public.</p><small>For: a pilot that has to pass review</small></li>
+    <li><span class="sn">Next</span><b>Prividium Ledger</b><p>Your own chain. Only a zero-knowledge proof leaves the bank. Your integrations stay.</p><small>For: data that must stay inside the bank</small></li>
+    <li><span class="sn">Then</span><b>Prividium Connect</b><p>Private transactions with other institutions, across their blockchains.</p><small>For: settling with counterparties</small></li>
+  </ol>
+  <blockquote>"Commander is the new starting point."<cite>Alex Gluchowski, Co-founder and CEO, Matter Labs</cite></blockquote>
+</section>
+
+<section id="q1" data-q="0">
+  <div class="k">Question 1 of 3</div>
+  <h2>Can we prove who approved each transfer?</h2>
+  <div class="body">
+    <p><b>Yes, from day 1.</b> Commander checks every request against your rules and records each decision, including denials. Staff sign in with the accounts they already use, such as Okta.</p>
+  </div>
+  <div class="log">
+    <div class="lh">Commander decision log <span>Illustrative example</span></div>
+    <div class="ent"><time>09:02</time><div>Issue 250,000 in tokenized deposits<small>Rule: issuer role required. Requested by Treasury.</small></div><span class="tag">Approved</span></div>
+    <div class="ent"><time>09:15</time><div>Transfer 1.4 million to a corporate client<small>Rule: transfers above USD 1 million need 2 independent approvals. 1 received.</small></div><span class="tag wait">Waiting</span></div>
+    <div class="ent"><time>09:21</time><div>Same transfer, second approval received<small>Approved by Operations and by Treasury.</small></div><span class="tag">Approved</span></div>
+    <div class="ent no"><time>09:40</time><div>Transfer 80,000 to an outside address<small>Rule: recipient must be on the approved list. Reason recorded for review.</small></div><span class="tag no">Denied</span></div>
+  </div>
+  <span class="stamp" data-stamp="0">Question 1 answered</span>
+</section>
+
+<section id="q2" data-q="1">
+  <div class="k">Question 2 of 3</div>
+  <h2>Can outsiders see client transfers?</h2>
+  <div class="body">
+    <p><b>No.</b> On an existing private chain, Commander shows each participant only what it is permitted to see. Matter Labs provides it to DTCC for this. On Prividium Ledger, only a zero-knowledge proof leaves the bank.</p>
+  </div>
+  <p class="def"><b>Zero-knowledge proof:</b> a cryptographic certificate that the rules were followed, without revealing the data. <b>Ethereum:</b> a public blockchain no single institution controls.</p>
+  <div class="art" id="vault" role="img" aria-label="Illustration: 4 transfers are checked inside the bank's glass vault. 1 sealed proof rises out and lands on Ethereum above. No transfer details leave the bank.">
+    <img src="img/vault.webp" alt="" width="1448" height="1086">
+    <span class="ov ck" style="left:42.6%;top:57.2%;--i:0"></span>
+    <span class="ov ck" style="left:65.8%;top:56.8%;--i:1"></span>
+    <span class="ov ck" style="left:45.4%;top:69.2%;--i:2"></span>
+    <span class="ov ck" style="left:62.4%;top:68.8%;--i:3"></span>
+    <span class="ov beam" style="left:50%;top:22%;height:35%"></span>
+    <span class="ov pf" style="left:50%;top:57%"><svg viewBox="0 0 60 40"><path d="M30 2 58 16 30 30 2 16z" fill="url(#pfg)" stroke="#fff" stroke-width="1.5"/><path d="M2 16v6l28 14 28-14v-6L30 30z" fill="#16218a"/><path d="m22 16 6 4.5 11-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="pfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a74f0"/><stop offset="1" stop-color="#1b2aa8"/></linearGradient></defs></svg></span>
+    <span class="ov rg" style="left:50%;top:21%"></span>
+    <span class="co r" style="top:4%"><i></i>Ethereum records the proof only</span>
+    <span class="co l" style="top:34%"><i></i>1 sealed proof leaves</span>
+    <span class="co g r" style="bottom:4%"><i></i>Transfer details stay inside</span>
+  </div>
+  
+
+  <h3 style="margin-top:44px">One transfer, 5 viewers. Pick one.</h3>
+  <div class="viewers" role="group" aria-label="Choose a viewer">
+    <button type="button" data-v="ops" aria-pressed="true">Operations team</button>
+    <button type="button" data-v="risk" aria-pressed="false">Risk and audit</button>
+    <button type="button" data-v="reg" aria-pressed="false">Regulator</button>
+    <button type="button" data-v="cp" aria-pressed="false">Counterparty bank</button>
+    <button type="button" data-v="pub" aria-pressed="false">The public</button>
+  </div>
+  <div class="rec">
+    <div class="top2">Transfer of tokenized deposits <span>Illustrative example</span></div>
+    <dl style="margin:0" id="rows"></dl>
+  </div>
+  <p class="say" id="say" aria-live="polite"></p>
+  <span class="stamp" data-stamp="1">Question 2 answered</span>
+</section>
+
+<section id="q3" data-q="2">
+  <div class="k">Question 3 of 3</div>
+  <h2>Do we control the system?</h2>
+  <div class="body">
+    <p><b>Yes.</b> You run your own chain from open-source code you can inspect. It settles on Ethereum, which no single institution controls.</p>
+  </div>
+  <div class="art" id="chain" role="img" aria-label="Illustration: the bank's own chain on its own servers adds a new block, from open-source code. A proof drops down and settles on Ethereum.">
+    <img src="img/chain.webp" alt="" width="1448" height="1086">
+    <span class="ov nb" style="left:65%;top:26.3%;width:10.2%"><svg viewBox="0 0 100 112"><defs><linearGradient id="nbl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c3f4"/><stop offset="1" stop-color="#8f9de8"/></linearGradient><linearGradient id="nbr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6fe0"/><stop offset="1" stop-color="#3442c4"/></linearGradient></defs><path d="M50 2 98 28 50 54 2 28z" fill="#fbf3ec"/><path d="M2 28 50 54v56L2 84z" fill="url(#nbl)"/><path d="M50 54 98 28v56l-48 26z" fill="url(#nbr)"/><path d="M50 54v56" stroke="#fff" stroke-opacity=".6"/></svg></span>
+    <span class="ov dp" style="left:70.1%;top:41%;--d:28.6%"></span>
+    <span class="ov rg sm" style="left:70.1%;top:70%"></span>
+    <span class="co l" style="top:4%"><i></i>The bank's own chain, on its own servers</span>
+    <span class="co l" style="top:57%"><i></i>Open-source code it can inspect</span>
+    <span class="co l" style="bottom:4%"><i></i>Settles on Ethereum</span>
+  </div>
+  <span class="stamp" data-stamp="2">Question 3 answered</span>
+</section>
+
+<section id="yes">
+  <div class="k">4 teams sign off</div>
+  <h2>The first decision has to be easy.</h2>
+  <div class="teams">
+    <div><b>Procurement</b><span>No-fee evaluation license</span></div>
+    <div><b>Security</b><span>SOC 2 Type 2. Open-source core.</span></div>
+    <div><b>Compliance</b><span>Every decision on record</span></div>
+    <div><b>Engineering</b><span>Okta sign-in. Works with existing chains.</span></div>
+  </div>
+</section>
+
+<section id="record">
+  <div class="k">Track record</div>
+  <h2>Already in motion.</h2>
+  <ol class="proofs">
+    <li><time>July to September 2026</time><b>SOC 2 Type 2</b> examination completed.</li>
+    <li><time>September 2026</time><b>Deutsche Bundesbank</b> tests and deploys the open-source permissioning engine.</li>
+    <li><time>October 28, 2026</time><b>DTCC</b> launches its Tokenization Service with Matter Labs as a collaborator.</li>
+    <li><time>November 10, 2026</time><b>Prividium Connect</b> goes live.</li>
+    <li><time>November 16, 2026</time><b>Project Simbolon:</b> the Deutsche Bundesbank and MAS test EUR/SGD settlement. The euro leg runs on Prividium.</li>
+    <li><time>Partnership</time><b>BitGo</b> provides custody for tokenized deposits.</li>
+    <li><time>Launching 2027</time><b>Cari Network</b>, built on Prividium, supports more than 30 banks.</li>
+  </ol>
+</section>
+
+<section class="close" id="close">
+  <div class="k">Next step</div>
+  <h2>Test it on your own workflow.</h2>
+  <p class="lede">Bring one service and the controls it has to meet.</p>
+  <div class="cfile" id="cfile"></div>
+  <div class="act">
+    <a class="cta" href="https://prividium.com/products/commander" target="_blank" rel="noopener">Start with Commander</a>
+    <small>No-fee evaluation license for internal testing</small>
+  </div>
+  <p class="byline">A positioning concept by Albert Liu, built from public sources. Unofficial. Not affiliated with or endorsed by Matter Labs.</p>
+</section>
+
+</main>
+<aside class="rail" aria-label="Go-live file"><div id="rfile"></div></aside>
+</div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <details class="srcs"><summary>Sources (16)</summary>
+    <ol>
+      <li><a href="https://x.com/gluk64/status/2113345967546355767">Alex Gluchowski on X, October 22, 2026</a>: the quote, crawl walk run, the 4 approvals.</li>
+      <li><a href="https://x.com/gluk64/status/2120591941536567536">Alex Gluchowski, "Connecting the Dots," November 11, 2026</a>: Commander on existing systems, Ledger later, Connect across existing blockchains.</li>
+      <li><a href="https://www.youtube.com/watch?v=kp7mW2ByVDE">CoinDesk Markets Outlook, October 21, 2026</a>: operational friction, Commander on existing private and public chains, path to Ledger.</li>
+      <li><a href="https://www.youtube.com/watch?v=y0rHKIPkHR8">The RedStone Podcast, September 29, 2026</a>: Noah Pravecek on Okta sign-in, audit logs, data staying inside.</li>
+      <li><a href="https://prividium.com/newsroom/noah-pravecek-privacy-controls-tokenized-assets">Noah Pravecek on The Rollup, November 7, 2026</a>: Commander provided to DTCC, each participant sees only what it is permissioned to see.</li>
+      <li><a href="https://www.mas.gov.sg/publications/monographs-or-information-paper/2026/project-simbolon">Project Simbolon report, MAS and Deutsche Bundesbank, November 16, 2026</a>: Bundesbank EUR sandbox on zkStack Prividium, test environment only.</li>
+      <li><a href="https://www.zksync.io/prividium">Prividium, zksync.io</a>: built for banks and fund managers, ZK proofs posted to Ethereum, proofs confirm correctness without revealing data, selective disclosure, SOC 2 Type 2.</li>
+      <li><a href="https://www.zksync.io/tokenized-deposits">Tokenized deposits, zksync.io</a>: deposits in digital form on the bank's balance sheet, 24/7 settlement.</li>
+      <li><a href="https://thepaypers.com/crypto-web3-and-cbdc/news/matter-labs-launches-prividium-commander-for-financial-institutions">The Paypers, October 27, 2026</a>: Commander, records across systems, Okta.</li>
+      <li><a href="https://www.blockstories.io/b/onchain-treasury-moves-upstream-into-enterprises">Blockstories, March 2026</a>: the 3 questions, the Vassilis Tziokas quote and his title.</li>
+      <li><a href="https://www.ledgerinsights.com/prividium-connect-launches-to-link-private-institutional-blockchains-without-a-bridge/">Ledger Insights, November 10, 2026</a>: Prividium Connect, settlement chain trust, Cari Network.</li>
+      <li><a href="https://www.dtcc.com/press-releases/2026/dtcc-tokenization-service-goes-live">DTCC, October 28, 2026</a>: Tokenization Service goes live.</li>
+      <li><a href="https://theblock.co/news/ecosystems/2026-09-08-zksync-developer-matter-labs-open-sources-prividium-permissioning-engine-bundesbank-tests-platform-413814">The Block, September 8, 2026</a>: open-source permissioning engine, Bundesbank.</li>
+      <li><a href="https://www.zksync.io/case-studies/bitgo">BitGo case study, zksync.io</a>: custody layer.</li>
+      <li><a href="https://www.zksync.io/case-studies/cari-network">Cari Network case study, zksync.io</a>: built on Prividium.</li>
+      <li><a href="https://prividium.com/products/commander">Commander, prividium.com</a>: approval rule example. <a href="https://www.zksync.io/prividium-evaluation-license">Evaluation license</a>: no fees during evaluation, internal testing only.</li>
+    </ol></details>
+    <p>The pilot, records, log entries and transfer are illustrative. Illustrations are original and AI-assisted.</p>
+  </div>
+</footer>
+
+<button class="pill" id="pill" type="button" aria-expanded="false" aria-controls="sheet"><span>Risk review</span><span class="pb" aria-hidden="true"><i></i><i></i><i></i></span><span id="pillt">0 of 3</span></button>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Go-live file"><div class="in"><div id="sfile"></div><button class="x" type="button" id="sx">Close</button></div></div>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const QS = ['Can we prove who approved each one?', 'Can outsiders see client transfers?', 'Do we control the system?'];
+
+  /* the go-live file, rendered in every place it appears */
+  const fileHTML = () => '<div class="gfile" data-n="0"><div class="gf-h"><div><b>Your go-live file</b><small>Digital asset pilot</small></div><span class="gf-ic"><svg viewBox="0 0 20 20"><path d="M4 2.5h8l4 4v11H4z"/><path d="M12 2.5v4h4M7 10h6M7 13h4"/></svg></span></div>' +
+    '<span class="gf-st">Blocked at risk review</span><div class="gf-bar" aria-hidden="true"><i></i><i></i><i></i></div>' +
+    '<ul class="gf-q">' + QS.map((q, i) => '<li><a href="#q' + (i + 1) + '">' + q + '<em>Open</em></a></li>').join('') + '</ul>' +
+    '</div>';
+  ['hfile', 'rfile', 'sfile', 'cfile'].forEach((id) => { $(id).innerHTML = fileHTML(); });
+  const files = document.querySelectorAll('.gfile');
+  const pill = $('pill'), sheet = $('sheet');
+  let state = [false, false, false];
+
+  function render(changed) {
+    const n = state.filter(Boolean).length;
+    const st = n === 3 ? 'Approved to go live' : n ? 'In risk review: ' + n + ' of 3 answered' : 'Blocked at risk review';
+    files.forEach((f) => {
+      f.dataset.n = n;
+      f.querySelector('.gf-st').textContent = st;
+      f.querySelectorAll('.gf-bar i').forEach((b, i) => b.classList.toggle('on', i < n));
+      f.querySelectorAll('.gf-q li').forEach((li, i) => {
+        li.classList.toggle('on', state[i]);
+        li.querySelector('em').innerHTML = state[i] ? '<span class="chk"></span>Answered' : 'Open';
+        if (changed === i && state[i]) { li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash'); }
+      });
+    });
+    document.querySelectorAll('[data-stamp]').forEach((s) => s.classList.toggle('on', state[+s.dataset.stamp]));
+    pill.querySelectorAll('.pb i').forEach((b, i) => b.classList.toggle('on', i < n));
+    $('pillt').textContent = n === 3 ? 'Approved' : n + ' of 3';
+    if (changed !== undefined && state[changed]) { pill.classList.remove('pulse'); void pill.offsetWidth; pill.classList.add('pulse'); }
+  }
+
+  /* each question is answered when its stamp scrolls into the reader's view */
+  function sync() {
+    const line = innerHeight * 0.85;
+    document.querySelectorAll('[data-stamp]').forEach((s) => {
+      const i = +s.dataset.stamp, now = s.getBoundingClientRect().top < line;
+      if (now !== state[i]) { state[i] = now; render(i); }
+    });
+    const hb = $('hfile').getBoundingClientRect().bottom, ct = $('cfile').getBoundingClientRect().top;
+    pill.classList.toggle('show', hb < 0 && ct > innerHeight * 0.9);
+  }
+  addEventListener('scroll', sync, {passive: true}); addEventListener('resize', sync);
+  render(); sync();
+
+  function openSheet(o) { sheet.classList.toggle('open', o); pill.setAttribute('aria-expanded', String(o)); if (o) $('sx').focus(); else pill.focus(); }
+  pill.addEventListener('click', () => openSheet(true));
+  $('sx').addEventListener('click', () => openSheet(false));
+  sheet.addEventListener('click', (e) => { if (e.target === sheet) openSheet(false); else if (e.target.closest('a')) openSheet(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet.classList.contains('open')) openSheet(false); });
+
+  /* who sees what */
+  const LOCK = '<svg viewBox="0 0 14 14"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6"/></svg>';
+  const FIELDS = [
+    ['amount', 'Amount', '1,400,000 USD in tokenized deposits'],
+    ['from', 'From', 'Bank treasury account'],
+    ['to', 'To', 'Corporate client account'],
+    ['rule', 'Rule checked', 'Above USD 1 million: 2 approvals'],
+    ['who', 'Approved by', 'Operations and Treasury'],
+    ['denied', 'Earlier denials', '1 transfer to an outside address'],
+    ['proof', 'On Ethereum', 'Proof that the rules were met']
+  ];
+  const LENS = {
+    ops: {see: ['amount', 'from', 'to', 'rule'], say: '<b>Operations</b> sees what its role in Commander allows.'},
+    risk: {see: ['amount', 'from', 'to', 'rule', 'who', 'denied', 'proof'], say: '<b>Risk and audit</b> see every decision, including denials.'},
+    reg: {see: ['amount', 'rule', 'who', 'proof'], say: '<b>A regulator</b> sees what the bank chooses to disclose.'},
+    cp: {see: ['proof'], cp: true, say: '<b>The counterparty bank</b> gets proof the asset moved under agreed rules, through Prividium Connect.'},
+    pub: {see: ['proof'], say: '<b>The public</b> sees only the proof, with no transfer details.'}
+  };
+  const rows = $('rows');
+  rows.innerHTML = FIELDS.map(([k, l, v]) => '<div class="row on" data-k="' + k + '"><dt>' + l + '</dt><dd><span class="v">' + v + '</span><span class="m">' + LOCK + '<span class="sr">Hidden from this viewer</span></span></dd></div>').join('');
+  function lens(v) {
+    const L = LENS[v];
+    document.querySelectorAll('.viewers button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    rows.querySelectorAll('.row').forEach((r) => {
+      const k = r.dataset.k, on = L.see.includes(k);
+      r.classList.toggle('off', !on);
+      r.querySelector('.v').setAttribute('aria-hidden', String(!on));
+      r.querySelector('.m').setAttribute('aria-hidden', String(on));
+      r.classList.toggle('hi', on && (k === 'denied' && v === 'risk' || k === 'proof' && (v === 'pub' || v === 'cp')));
+      if (k === 'proof') r.querySelector('.v').textContent = L.cp ? 'Proof the asset moved under the agreed rules' : 'Proof that the rules were met';
+    });
+    $('say').innerHTML = L.say;
+  }
+  document.querySelectorAll('.viewers button').forEach((b) => b.addEventListener('click', () => lens(b.dataset.v)));
+  lens('ops');
+
+  /* the proof travels from the vault floor to Ethereum; the pulse drops to Ethereum */
+  function sizeArt() {
+    const v = $('vault'), c = $('chain');
+    v.style.setProperty('--h', (v.clientHeight * 0.36).toFixed(1));
+    c.style.setProperty('--hh', (c.clientHeight * 0.29).toFixed(1));
+  }
+  sizeArt(); addEventListener('resize', sizeArt);
+
+  /* run the scenes only while they are on screen */
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('inview', e.isIntersecting)), {threshold: .3});
+  io.observe($('vault')); io.observe($('chain'));
+}
+</script>
+</body>
+</html>
